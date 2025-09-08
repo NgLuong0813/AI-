@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VESTA | Vì Người Già</title>
+  <link rel="icon" href="./img/logo.png" type="image/png">
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #ffffff;
+      color: rgb(8, 8, 8);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 390px;
+      margin: auto;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .header {
+      background-color: #5409DA;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2f303a;
+      z-index: 2;
+    }
+
+    .header-title {
+      color: #ffffff;
+    }
+
+    .header-title img {
+      height: 48px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      font-size: 20px;
+    }
+
+    .header-menu {
+      padding-left: 15px;
+      font-size: 48px;
+      height: 70px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .header-call {
+      font-size: 20px;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+    }
+
+    .header-call img {
+      width: 40px;
+    }
+
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message {
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      max-width: 80%;
+      line-height: 1.4;
+    }
+
+    .user {
+      background-color: #4e71ff6c;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .bot {
+      background-color: #8dd7ff74;
+      align-self: flex-start;
+    }
+
+    .input-container {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      background-color: #8DD8FF;
+      border-top: 1px solid #ffffff;
+    }
+
+    .input-container input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+      outline: none;
+      background-color: #bbfaff95;
+      color: #2f303a;
+    }
+
+    .mic-icon {
+      height: 40px;
+      width: 50px;
+      margin-left: 10px;
+      font-size: 20px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mic-icon img {
+      width: 30px;
+    }
+
+    .mic-icon:hover {
+      color: #10a37f;
+    }
+
+    .mic-container {
+      display: none;
+    }
+
+    .mic-container.active {
+      flex-direction: column-reverse;
+      position: absolute;
+      background-color: #00000092;
+      z-index: 100;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .waves {
+      display: flex;
+      align-items: end;
+      gap: 4px;
+      height: 50px;
+    }
+
+    .wave {
+      width: 6px;
+      border-radius: 3px;
+      height: 10px;
+      transition: height 0.1s ease;
+    }
+
+    .wave1 {
+      background: #ff4d4d;
+    }
+
+    .wave2 {
+      background: #ffa500;
+    }
+
+    .wave3 {
+      background: #ffff33;
+    }
+
+    .wave4 {
+      background: #33cc33;
+    }
+
+    .wave5 {
+      background: #3399ff;
+    }
+
+    .mic {
+      font-size: 24px;
+      color: white;
+    }
+
+    .send-button {
+      width: 100px;
+      height: 40px;
+      font-size: 24px;
+      margin-left: 10px;
+      padding: 8px 14px;
+      background-color: #10a37f;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .send-button:hover {
+      background-color: #0e8f6a;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -3000px;
+      width: 250px;
+      height: 100%;
+      background-color: #5409DA;
+      padding: 20px;
+      box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+      transition: left 0.3s ease;
+      z-index: 3;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar h3 {
+      color: white;
+      margin-top: 0;
+      font-size: 28px;
+      border-bottom: 1px solid rgb(247, 247, 247);
+      padding-bottom: 10px;
+    }
+
+    .sidebar a {
+      display: block;
+      color: white;
+      font-size: 24px;
+      padding: 10px 0;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(86, 9, 218, 0.145);
+    }
+
+    .sidebar a:hover {
+      background-color: #5609da43;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.3);
+      display: none;
+      z-index: 2;
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    #chatHistory {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 4;
+      overflow-y: auto;
+      padding: 20px;
+      color: white;
+      box-sizing: border-box;
+    }
+
+    #chatHistory h3 {
+      margin-top: 0;
+      font-size: 24px;
+      border-bottom: 1px solid white;
+      padding-bottom: 10px;
+    }
+
+    #historyContent {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #historyContent .message {
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      max-width: 80%;
+      line-height: 1.4;
+    }
+
+
+
+    #historyContent .user {
+      background-color: #4e71fffc;
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    #historyContent .bot {
+      background-color: #8dd7fff6;
+      align-self: flex-start;
+      color: #000;
+    }
+
+    .history-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .history-buttons button {
+      padding: 10px;
+      background-color: #10a37f;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .history-buttons button:hover {
+      background-color: #0e8f6a;
+    }
+
+    .history-buttons .clear-button {
+      background-color: #ff4d4d;
+    }
+
+    .history-buttons .clear-button:hover {
+      background-color: #cc0000;
+    }
+
+    .stop-mic {
+      cursor: pointer;
+      color: white;
+    }
+
+    .stop-mic .stop-btn {
+      cursor: pointer;
+      color: white;
+    }
+
+    .stop-mic .stop-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stop-mic .stop-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .stop-mic .stop-btn:active {
+      transform: scale(0.98);
+    }
+
+
+    .stop-speaking-btn {
+      margin-top: 6px;
+      background-color: #ff4d4f;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .emergency-number-box label strong {
+      color: white;
+    }
+
+    .emergency-number-box {
+      display: flex;
+      flex-direction: column;
+      margin: 16px 0;
+    }
+
+    .emergency-number-box label.skc {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    .emergency-number-box input[type="text"] {
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .emergency-number-box input[type="text"]:focus {
+      border-color: #007BFF;
+      box-shadow: 0 0 3px rgba(0, 123, 255, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="mic-container">
+    <div class="stop-mic" style="display:none;"><Button class="stop-btn">Dừng lại</Button></div>
+    <div class="mic">Người dùng đang nói...</div>
+    <div class="waves">
+      <div class="wave wave1"></div>
+      <div class="wave wave2"></div>
+      <div class="wave wave3"></div>
+      <div class="wave wave4"></div>
+      <div class="wave wave5"></div>
+    </div>
+  </div>
+
+  <div class="sidebar" id="sidebar">
+    <h3>Menu</h3>
+    <a href="#">Quản lý người dùng</a>
+    <a href="#">Thông tin chính sách</a>
+    <a href="#" onclick="showChatHistory()">Xem lịch sử trò chuyện</a>
+    <div class="emergency-number-box">
+      <label class="skc"><strong>Số khẩn cấp:</strong></label>
+      <input type="text" id="emergencyNumber" placeholder="Nhập số khẩn cấp">
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div id="chatHistory">
+    <h3>Lịch sử trò chuyện</h3>
+    <div id="historyContent"></div>
+    <div class="history-buttons">
+      <button onclick="clearChatHistory()">Xóa lịch sử</button>
+      <button onclick="hideChatHistory()">Đóng</button>
+    </div>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <span class="header-menu" id="menuButton">≡</span>
+    </div>
+    <div class="header-title"><img src="./img/logo2.png" alt=""></div>
+    <div class="header-call" onclick="callEmergency()">
+      <img src="./img/phone.png" alt="Gọi điện">
+      <script>
+        const input = document.getElementById('emergencyNumber');
+
+        // Khi người dùng thay đổi giá trị, lưu vào localStorage
+        input.addEventListener('input', () => {
+          localStorage.setItem('emergencyNumber', input.value);
+        });
+
+        // Khi tải lại trang, lấy giá trị từ localStorage và hiển thị
+        window.addEventListener('DOMContentLoaded', () => {
+          const savedNumber = localStorage.getItem('emergencyNumber');
+          if (savedNumber) {
+            input.value = savedNumber;
+          }
+        });
+
+        function callEmergency() {
+          const number = input.value.trim();
+
+          if (!number) {
+            alert("Vui lòng nhập số khẩn cấp trước khi gọi.");
+            return;
+          }
+
+          if (!/^\d+$/.test(number)) {
+            alert("Số điện thoại không hợp lệ. Vui lòng chỉ nhập chữ số.");
+            return;
+          }
+
+          window.location.href = `tel:${number}`;
+        }
+      </script>
+    </div>
+  </div>
+
+  <div class="chat-container" id="chat"></div>
+
+  <div class="input-container">
+    <input type="text" id="inputMessage" placeholder="Nhập tin nhắn..." />
+    <span class="mic-icon" id="mic-icon" title="Ghi âm"><img src="./img/mic.png" alt=""></span>
+    <button class="send-button" id="send-button" onclick="sendMessage()">Gửi</button>
+  </div>
+
+  <script src="chat.js"></script>
+  <script>
+
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const menuButton = document.getElementById("menuButton");
+
+    document.getElementById("inputMessage").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    menuButton.addEventListener("click", () => {
+      sidebar.classList.add("active");
+      overlay.classList.add("active");
+    });
+
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    const micIcon = document.querySelector('.mic-icon');
+    const stopMic = document.querySelector('.stop-mic');
+    const micContainer = document.querySelector('.mic-container');
+    const waves = document.querySelectorAll('.wave');
+    const inputMessage = document.getElementById("inputMessage");
+
+    let recognition = null;
+    let stopAnimation = false;
+    let audioContext = null;
+    let stream = null;
+    let animationId = null;
+
+    micIcon.addEventListener('click', async function () {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Trình duyệt không hỗ trợ ghi âm.");
+        return;
+      }
+
+      stopMic.style.display = 'inline-block';
+      stopAnimation = false;
+
+      // Hủy audio cũ nếu có
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      if (audioContext) {
+        try {
+          await audioContext.close();
+        } catch (e) { }
+        audioContext = null;
+      }
+
+      // Bắt sóng âm lượng
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioContext.createAnalyser();
+        const source = audioContext.createMediaStreamSource(stream);
+
+        analyser.fftSize = 256;
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        source.connect(analyser);
+
+        // Reset wave
+        waves.forEach(wave => {
+          wave.style.height = '10px';
+        });
+
+        function animate() {
+          if (stopAnimation) return;
+
+          analyser.getByteFrequencyData(dataArray);
+          const volume = dataArray.reduce((a, b) => a + b, 0) / bufferLength;
+
+          if (volume < 15) {
+            animationId = requestAnimationFrame(animate);
+            return;
+          }
+
+          waves.forEach(wave => {
+            const dynamicHeight = Math.max(10, volume + Math.random() * 20);
+            wave.style.height = `${dynamicHeight}px`;
+          });
+
+          animationId = requestAnimationFrame(animate);
+        }
+
+        animate();
+      } catch (err) {
+        console.warn("Không thể lấy âm thanh: ", err);
+      }
+
+      // Ghi âm
+      recognition = new webkitSpeechRecognition();
+      recognition.lang = 'vi-VN';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = function () {
+        micContainer.classList.add("active");
+      };
+
+      recognition.onresult = function (event) {
+        handleStopMic();
+        const transcript = event.results[0][0].transcript;
+        inputMessage.value = transcript;
+      };
+
+      recognition.onerror = function (event) {
+        handleStopMic();
+        alert("Lỗi ghi âm: " + event.error);
+      };
+
+      recognition.onend = function () {
+        handleStopMic();
+      };
+
+      recognition.start();
+    });
+
+    stopMic.addEventListener('click', function () {
+      if (recognition) {
+        recognition.stop();
+      }
+    });
+
+    function handleStopMic() {
+      stopAnimation = true;
+      micContainer.classList.remove("active");
+      stopMic.style.display = 'none';
+
+      // Reset wave
+      waves.forEach(wave => {
+        wave.style.height = '10px';
+      });
+
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      if (audioContext) {
+        try {
+          audioContext.close();
+        } catch (e) { }
+        audioContext = null;
+      }
+    }
+  </script>
+  <script src="GuiTinNhan.js"></script>
+</body>
+
+</html>
